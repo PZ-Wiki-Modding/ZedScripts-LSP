@@ -109,18 +109,27 @@ class Value(Element["ValueNode"]):
         block_data = self.parent.get_block_data(dataset)
         return dataset.can_block_have_parameter(block_data, self.key())
 
-    def get_variant_with_parameter(self, dataset: 'Dataset') -> ScriptsBlock | None:
+    def get_variants_with_parameter(self, dataset: 'Dataset') -> list[ScriptsBlock]:
         key = self.key()
+        
+        # check if the block itself has some variants
         block_data = self.parent.get_block_data(dataset)
-        variants = block_data.variants
-        for variant in variants:
+        variants_to_check = block_data.variants
+
+        # also check the original source block variants
+        source_block_data = dataset.get_script_block_data(self.parent.type)
+        variants_to_check.extend(source_block_data.variants)
+
+        found_variants: list[ScriptsBlock] = []
+
+        for variant in variants_to_check:
             try:
                 variant_data = dataset.get_script_block_data(variant)
             except UnknownScriptBlockError:
                 continue
             if dataset.can_block_have_parameter(variant_data, key):
-                return variant_data
-        return None
+                found_variants.append(variant_data)
+        return found_variants
 
     def get_parameter_data(self, dataset: 'Dataset') -> ParameterDefinition:
         block_data = self.parent.get_block_data(dataset)
@@ -519,21 +528,18 @@ class Value(Element["ValueNode"]):
         # block
         if not self.can_block_have_parameter(dataset):
             # check if a variant block has the parameter
-            variant_block = self.get_variant_with_parameter(dataset)
-            if variant_block is not None:
-                variant = variant_block.variant
-                if variant is not None:
-                    self.parent.add_diagnostic(
-                        type=DiagnosticType.VALUE_VARIANT_HAS_PARAMETER,
-                        location=key_node.to_range(),
-                        args={
-                            "block": self.parent.get_name(dataset), "value": value,
-                            "parameter": key, "variant": variant.name
-                        }
-                    )
-                    return False
-                else:
-                    logging.warning("WEIRD: Variant block (%s) has no variant definition. Report to the dataset maintainers.", variant_block.get_name())
+            variant_blocks = self.get_variants_with_parameter(dataset)
+            if len(variant_blocks) > 0:
+                variant_blocks_str = list({vb.get_name() for vb in variant_blocks})
+                self.parent.add_diagnostic(
+                    type=DiagnosticType.VALUE_VARIANT_HAS_PARAMETER,
+                    location=key_node.to_range(),
+                    args={
+                        "block": self.parent.get_name(dataset), "value": value,
+                        "parameter": key, "variants": variant_blocks_str
+                    }
+                )
+                return False
 
             # add a diagnostic for the invalid parameter
             self.parent.add_diagnostic(

@@ -194,7 +194,7 @@ DiagnosticDefinition(DiagnosticType.VALUE_ARRAY_TOO_MANY_ITEMS,
 
 DiagnosticDefinition(DiagnosticType.VALUE_VARIANT_HAS_PARAMETER,
                      DiagnosticSeverity.Information,
-                     args={"block": str, "value": str, "parameter": str, "variant": str},
+                     args={"block": str, "value": str, "parameter": str, "variants": list},
                      tags=[DiagnosticTag.Unnecessary])
 
 DiagnosticDefinition(DiagnosticType.VALUE_NEED_MISSING_PARAMETER,
