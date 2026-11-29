@@ -113,8 +113,6 @@ class Value(Element["ValueNode"]):
         key = self.key()
         block_data = self.parent.get_block_data(dataset)
         variants = block_data.variants
-        if variants is None:
-            return None
         for variant in variants:
             try:
                 variant_data = dataset.get_script_block_data(variant)
@@ -534,6 +532,8 @@ class Value(Element["ValueNode"]):
                         }
                     )
                     return False
+                else:
+                    logging.warning("WEIRD: Variant block (%s) has no variant definition. Report to the dataset maintainers.", variant_block.get_name())
 
             # add a diagnostic for the invalid parameter
             self.parent.add_diagnostic(

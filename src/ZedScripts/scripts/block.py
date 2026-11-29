@@ -476,7 +476,7 @@ class ScriptBlock(Block["BlockNode"]):
         # check if it might have any variants
         block_data = self.get_block_data(dataset)
         variants = block_data.variants
-        if variants is None or len(variants) == 0:
+        if len(variants) == 0:
             return True
 
         for variant in variants:
