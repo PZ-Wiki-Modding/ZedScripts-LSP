@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, TypedDict
 from pprint import pformat
 
 from pz_scripts_data.schema import (
+    ScriptsBlocksFile,
     ParameterDefinition, ScriptsBlock, VariantDefinition,
     FloatType, ParameterMainType
 )
@@ -178,8 +179,8 @@ class Dataset:
     def __init__(self):
         self.manifest: Manifest = Manifest.load()
 
-        self.blocks: dict[str, ScriptsBlock] = {}
-        self.roots: dict[str, ScriptsBlock] = {}
+        self.blocks: ScriptsBlocksFile
+        self.roots: ScriptsBlocksFile
 
     def __repr__(self) -> str:
         return f"Dataset(manifest={self.manifest}, blocks={len(self.blocks)}, roots={len(self.roots)})"
@@ -227,12 +228,8 @@ class Dataset:
         logging.debug(roots)
 
         # convert to proper type and store it
-        lowered_blocks: dict[str, ScriptsBlock] = {
-            k.lower(): ScriptsBlock.model_validate(v) for k, v in blocks.items()
-        }
-        lowered_roots: dict[str, ScriptsBlock] = {
-            k.lower(): ScriptsBlock.model_validate(v) for k, v in roots.items()
-        }
+        lowered_blocks = ScriptsBlocksFile.model_validate(blocks)
+        lowered_roots = ScriptsBlocksFile.model_validate(roots)
 
         self.blocks = lowered_blocks
         self.roots = lowered_roots
