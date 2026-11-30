@@ -77,7 +77,7 @@ class ZedServer(LanguageServer):
             return
 
         # first check if the file is a zedscripts file
-        document = Workspace.find_or_make(path)
+        document = Workspace.find_or_make_document(path)
         if document is None:
             logging.debug(f"Document changed called but not a ZedScripts file: {path}")
             return
@@ -107,7 +107,7 @@ class ZedServer(LanguageServer):
 
 
     def on_document_diagnostics(self, path: Path, previous_result_id: str | None) -> DiagnosticReport | None:
-        document = Workspace.find_or_make(path)
+        document = Workspace.find_or_make_document(path)
         if document is None:
             return None
         return document.on_document_diagnostics(self, previous_result_id)
