@@ -127,7 +127,10 @@ class Workspace:
         init = False
         loaded_file_count = 0
         for i, folder in enumerate(folders):
-            ws = Workspace(folder, WorkspaceType.PROJECT)
+            ws = Workspace.find_workspace(folder)
+            if ws.workspace_type != WorkspaceType.PROJECT:
+                logging.warning(f"WEIRD: Workspace being loaded as project at {folder} is not a project workspace. ({ws.workspace_type})")
+                continue
 
             # this is not needed constantly, only for the first workspace
             if not init:
