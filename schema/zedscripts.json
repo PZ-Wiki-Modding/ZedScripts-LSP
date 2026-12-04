@@ -98,6 +98,10 @@
                         "VALUE_INVALID_ARRAY_ITEM_TYPE",
                         "VALUE_ARRAY_TOO_FEW_ITEMS",
                         "VALUE_ARRAY_TOO_MANY_ITEMS",
+                        "VALUE_VARIANT_HAS_PARAMETER",
+                        "VALUE_NEED_MISSING_PARAMETER",
+                        "VALUE_NEED_MISSING_VALUES",
+                        "VALUE_NEED_INVALID_ID",
                         "DEBUG_MISSING_PARAMETER_DESCRIPTION"
                     ],
                     "type": "string"
