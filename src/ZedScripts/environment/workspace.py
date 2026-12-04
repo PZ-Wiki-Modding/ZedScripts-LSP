@@ -127,7 +127,10 @@ class Workspace:
         init = False
         loaded_file_count = 0
         for i, folder in enumerate(folders):
-            ws = Workspace(folder, WorkspaceType.PROJECT)
+            ws = Workspace.find_workspace(folder)
+            if ws.workspace_type != WorkspaceType.PROJECT:
+                logging.warning(f"WEIRD: Workspace being loaded as project at {folder} is not a project workspace. ({ws.workspace_type})")
+                continue
 
             # this is not needed constantly, only for the first workspace
             if not init:
@@ -284,15 +287,17 @@ class Workspace:
 
 
     @staticmethod
-    def find_workspace(path: Path) -> 'Workspace | None':
+    def find_workspace(path: Path) -> 'Workspace':
         for workspaces in Workspace.workspace_cache.values():
             for folder, workspace in workspaces.items():
+                if folder == path:
+                    return workspace
                 if folder in path.parents:
                     return workspace
         return Workspace.SOLITARY
 
     @staticmethod
-    def find_or_make(path: Path) -> Document | None:
+    def find_or_make_document(path: Path) -> Document | None:
         # find the document with the associated path
         docs = Document.list_by_workspace()
         for doc in docs.keys():
@@ -300,9 +305,7 @@ class Workspace:
                 return doc
 
         workspace = Workspace.find_workspace(path)
-        if workspace is not None:
-            return workspace.load_document(path)
-        return None
+        return workspace.load_document(path)
 
     @staticmethod
     def filter_out_projects(libraries: set[Path]) -> set[Path]:

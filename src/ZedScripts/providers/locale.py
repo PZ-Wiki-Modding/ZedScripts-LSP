@@ -51,7 +51,7 @@ class Localizer:
                 assert isinstance(v, args_def[k]), f"Argument '{k}' must be of type {args_def[k].__name__}."
 
                 # format based on the type
-                if isinstance(args_def[k], list):
+                if args_def[k] == list:
                     args_formatted[k] = ", ".join(f"'{item}'" for item in v)
                 else:
                     args_formatted[k] = str(v)

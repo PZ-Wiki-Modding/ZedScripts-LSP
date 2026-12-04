@@ -9,6 +9,7 @@ from pygls.protocol.language_server import LanguageServerProtocol
 
 from .__about__ import __version__
 from .utils import uri_to_path
+from .environment import WorkspaceType
 from .environment.workspace import Workspace
 from .environment.document import Document
 from .providers.diagnostics import DiagnosticReport
@@ -77,7 +78,7 @@ class ZedServer(LanguageServer):
             return
 
         # first check if the file is a zedscripts file
-        document = Workspace.find_or_make(path)
+        document = Workspace.find_or_make_document(path)
         if document is None:
             logging.debug(f"Document changed called but not a ZedScripts file: {path}")
             return
@@ -107,7 +108,7 @@ class ZedServer(LanguageServer):
 
 
     def on_document_diagnostics(self, path: Path, previous_result_id: str | None) -> DiagnosticReport | None:
-        document = Workspace.find_or_make(path)
+        document = Workspace.find_or_make_document(path)
         if document is None:
             return None
         return document.on_document_diagnostics(self, previous_result_id)
@@ -154,6 +155,7 @@ def initialize(server: ZedServer, params: types.InitializeParams):
     (i.e. the game files) so we want to provide feedback when it takes
     a while.
     """
+    logging.info("Initializing server.")
     # this will store what the server can currently do
     capabilities.register_client_capabilities(params)
 
@@ -161,6 +163,13 @@ def initialize(server: ZedServer, params: types.InitializeParams):
     if global_config.server.logging_level is not None:
         logging.info("Setting logging level to %s", global_config.server.logging_level)
         logging.getLogger().setLevel(global_config.server.logging_level)
+
+    # init workspaces
+    folders = [uri_to_path(folder.uri) 
+               for folder in server.workspace.folders.values()]
+    for folder in folders:
+        logging.info(f"Initializing workspace at {folder}")
+        Workspace(folder, WorkspaceType.PROJECT)
 
     # from the above, we determine what the server capabilities should be
     return types.InitializeResult(
@@ -180,10 +189,10 @@ def initialized(server: ZedServer, params: types.InitializedParams) -> None:
     At this point, the client is ready to receive notifications.
     This is the proper place to load workspaces and send progress notifications.
     """
+    logging.info("Server initialized.")
     start_time = time.perf_counter()
 
     # load workspaces
-    should_load_libraries = False
     folders = [uri_to_path(folder.uri) 
                for folder in server.workspace.folders.values()]
     loaded_file_count, should_load_libraries = Workspace.load_workspaces(folders)
