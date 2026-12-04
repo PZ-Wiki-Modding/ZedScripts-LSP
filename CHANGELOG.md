@@ -3,6 +3,18 @@
 
 ## [Unreleased]
 
+## [1.6.0] - 2026/12/04
+- Added a warning whenever a local dataset fails to load
+- Added parameter needs validation
+- Added support for block variants based on specified conditions from the dataset
+  - Whenever a parameter from a different variant is available, diagnostics will be shown that this parameter is available in different variants
+- Provided ability to change the server port via a launch argument
+- Changed launching method to use `ZedScripts start` instead of `ZedScripts`
+- Fix logger stream handling
+- Fixed debug diagnostics not being properly registered only when in debug mode
+- Fix push diagnostics causing duplicate entries as they were never reset. Instead now the server tells the client to pull the latest diagnostics from the server
+- Fix list formatter in diagnostics not using proper syntax
+
 ## [1.5.1] - 2026/11/01
 - Fix duplicate diagnostics
 
@@ -102,7 +114,8 @@ Initial base by [@demiurgeQuantified], created by [@SimKDT]. Provided by [@PZ-Wi
 
 
 
-[unreleased]: https://github.com/PZ-Wiki-Modding/ZedScripts-LSP/compare/v1.5.1...HEAD
+[unreleased]: https://github.com/PZ-Wiki-Modding/ZedScripts-LSP/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/PZ-Wiki-Modding/ZedScripts-LSP/releases/tag/v1.6.0
 [1.5.1]: https://github.com/PZ-Wiki-Modding/ZedScripts-LSP/releases/tag/v1.5.1
 [1.5.0]: https://github.com/PZ-Wiki-Modding/ZedScripts-LSP/releases/tag/v1.5.0
 [1.4.1]: https://github.com/PZ-Wiki-Modding/ZedScripts-LSP/releases/tag/v1.4.1
