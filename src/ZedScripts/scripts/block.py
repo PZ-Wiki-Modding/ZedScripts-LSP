@@ -84,7 +84,6 @@ class Block(Generic[NodeT]):
 
     def get_block_data(self, dataset: 'Dataset') -> ScriptsBlock:
         if self._variant_block_data is not None:
-            logging.debug("Using cached variant block data for type: %s", self._variant_block_data.def_id)
             return self._variant_block_data
         return dataset.get_script_block_data(self.type)
 
