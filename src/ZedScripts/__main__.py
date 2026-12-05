@@ -3,24 +3,36 @@ import logging
 import argparse
 import typed_argparse as tap
 
+from ZedScripts.__about__ import __version__
 from ZedScripts.server import zedserver
 from ZedScripts.logger import initialize_logger
 
 from ZedScripts.pygments.main import get_pygments_args_parser, runner_pygments
 
 
-class MainArgs(tap.TypedArgs):
+class StartArgs(tap.TypedArgs):
     debug_port: int = tap.arg(default=5678, 
-                              help="Port to run the server on")
+                              help="port to run the server on")
     stdio: bool = tap.arg("--stdio", default=False,
-                          help="Use standard input/output for communication")
+                          help="use standard input/output for communication")
 
-def runner(args: MainArgs) -> None:
+def runner_start(args: StartArgs) -> None:
     initialize_logger()
 
     debug_port = args.debug_port
 
     zedserver.startup(debug_port=debug_port)
+
+class VersionArgs(tap.TypedArgs):
+    short: bool = tap.arg('-s', '--short', default=False,
+                         help="show short version")
+
+def runner_version(args: VersionArgs) -> None:
+    if args.short:
+        print(__version__)
+    else:
+        print(f"ZedScripts version {__version__}")
+
 
 def main() -> None:
     # deprecation support of launching without args
@@ -35,17 +47,22 @@ def main() -> None:
         initialize_logger()
 
         logging.warning("deprecated launch method: use 'ZedScripts start' command instead to launch the server. Extra arguments will be ignored.")
-        runner(MainArgs())
+        runner_start(StartArgs())
         return
 
     tap.Parser(
         tap.SubParserGroup(
             tap.SubParser(
                 "start",
-                MainArgs,
+                StartArgs,
                 help="start the ZedScripts language server"
             ),
             get_pygments_args_parser(sub="pygments"),
+            tap.SubParser(
+                "version",
+                VersionArgs,
+                help="show the ZedScripts version"
+            )
         ),
         prog="ZedScripts",
         description="""==========================
@@ -58,7 +75,7 @@ LSP
 ---
 You cannot use the LSP directly from the command line. You need to link it through your IDE which will handle the client-server communication.
 
-    ZedScripts start
+>>> ZedScripts start
 
 See the help menu for the details.
                 
@@ -66,13 +83,14 @@ Pygments
 --------
 You can highlight script files directly from the command line using the 'pygments' subcommand.
 
-    ZedScripts pygments <file>
+>>> ZedScripts pygments <file>
 
 See the help menu for the details.""",
         formatter_class=argparse.RawDescriptionHelpFormatter
     ).bind(
-        runner,
+        runner_start,
         runner_pygments,
+        runner_version,
     ).run()
 
 
