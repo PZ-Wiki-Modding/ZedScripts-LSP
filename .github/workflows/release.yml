@@ -117,6 +117,21 @@ jobs:
         run: |
           make build_app
 
+      - name: Test executable
+        run: |
+          ${{ matrix.executable-path }} version
+
+      - name: Confirm executable version
+        shell: bash
+        run: |
+          PKG_VERSION=$(uv version --short)
+          EXE_VERSION=$(${{ matrix.executable-path }} version --short)
+
+          if [ "$PKG_VERSION" != "$EXE_VERSION" ]; then
+            echo "Version mismatch: package $PKG_VERSION, executable $EXE_VERSION"
+            exit 1
+          fi
+
       - name: Upload ${{ matrix.name }} executable
         uses: actions/upload-artifact@v4
         with:
