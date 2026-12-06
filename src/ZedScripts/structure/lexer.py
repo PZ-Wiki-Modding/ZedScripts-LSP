@@ -9,6 +9,8 @@ from collections import UserList
 
 from lsprotocol import types
 
+from . import ELEMENTS_DELIMITERS, PUNCTUATORS, TokenType
+
 
 class TextPosition:
     """
@@ -174,25 +176,6 @@ def chars_in_range(text: str, range: TextRange) -> str:
         result += str.join("\n", lines[range.start.line + 1:range.end.line]) + "\n"
     result += lines[range.end.line][:range.end.offset]
     return result
-
-
-class TokenType(enum.Enum):
-    TEXT = enum.auto()
-    WHITESPACE = enum.auto()
-    NEWLINE = enum.auto()
-    ELEMENT_DELIMITER = enum.auto()
-    PUNCTUATOR = enum.auto()
-    COMMENT = enum.auto()
-
-
-ELEMENTS_DELIMITERS: set[str] = {"{", "}", ","}
-PUNCTUATORS: set[str] = {"=", ":", ";", "."}
-
-
-
-WHITESPACE_NO_NEWLINE = string.whitespace.replace("\n", "")
-"""Whitespace characters without a newline"""
-
 
 
 class Token:
