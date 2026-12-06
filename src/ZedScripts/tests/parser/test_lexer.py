@@ -52,7 +52,7 @@ module Base {
     return EXAMPLE_SCRIPT_CONTENT
 
 def parse_example_content() -> TokenCollection:
-    return Lexer.tokenize(get_example())
+    return Lexer.get_lexical_tokens(get_example())
 
 
 def get_theorical_tokens():

@@ -262,7 +262,10 @@ class Document:
         """
         logging.debug("Parsing document: %s", self.get_uri())
         # tokenize and parse the document text
-        self.lexical_tokens = Lexer.tokenize(self.get_text())
+        is_newline_comma_block: bool = self.rootType in self.workspace.dataset.gather_no_comma_based_roots()
+        self.lexical_tokens = Lexer.get_lexical_tokens(
+            self.get_text(), is_newline_comma_block=is_newline_comma_block
+        )
         result = parse_tokens(self.lexical_tokens)
 
         # set new syntactic diagnostics
