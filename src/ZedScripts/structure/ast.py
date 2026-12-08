@@ -69,6 +69,12 @@ class BlockNode(Node, BlockBody):
         This will never be None in well formed Zedscript.
         """
 
+    def add_closing_bracket(self, close_bracket: Token) -> None:
+        if self.close_bracket is not None:
+            self.tokens.data.remove(self.close_bracket)
+        self.close_bracket = close_bracket
+        self.tokens.append(close_bracket)
+
     def well_formed(self) -> bool:
         return self.type is not None and self.close_bracket is not None
 

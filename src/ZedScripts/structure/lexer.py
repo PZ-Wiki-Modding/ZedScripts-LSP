@@ -283,6 +283,9 @@ class TokenCollection(UserList[Token]):
     def __str__(self) -> str:
         return str.join("", [token.text for token in self.data])
 
+    def __repr__(self) -> str:
+        return f"TokenCollection({" ".join([token.text for token in self.data])})"
+
     def split(self, separator: str = ".") -> list['TokenCollection']:
         if not separator in PUNCTUATORS and not separator.isspace():
             logging.warning(f"Separator '{separator}' is not a recognized punctuator or whitespace.")

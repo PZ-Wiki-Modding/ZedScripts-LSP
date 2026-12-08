@@ -37,6 +37,7 @@ class Parser:
     def add_block(self, block: BlockNode) -> None:
         """
         Adds a block to the top of the stack.
+
         :return: The block that was added.
         """
         if len(self.block_stack) > 0:
@@ -48,6 +49,7 @@ class Parser:
     def add_value(self, value: ValueNode) -> None:
         """
         Adds a value to the block at the top of the stack, or the root if the stack is empty.
+
         :param value: The value to push.
         :return:
         """
@@ -59,6 +61,7 @@ class Parser:
     def pop_block(self) -> BlockNode:
         """
         Removes the block at the top of the stack.
+
         :return: The block that was at the top of the stack.
         """
         assert len(self.block_stack) > 0, "Attempted to pop from empty stack"
@@ -120,7 +123,7 @@ def parse_tokens(tokens: TokenCollection) -> ParseResult:
                                             TextRange(unparsed_tokens[start].pos, unparsed_tokens[end].end))
                             )
                         top_block = parser.pop_block()
-                        top_block.close_bracket = token
+                        top_block.add_closing_bracket(token)
                     case "{":
                         type_token, id_token = parse_type_id(unparsed_tokens)
 
@@ -172,6 +175,7 @@ def parse_tokens(tokens: TokenCollection) -> ParseResult:
 def ast_to_comment(node: Node, start: TextPosition) -> str:
     """
     Parses comment tokens from a node into a single string.
+
     :param node: The node to parse comments from.
     :param start: The start position of the actual object represented by the node.
     :return: The comments merged into a string.
