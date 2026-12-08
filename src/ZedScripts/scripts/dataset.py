@@ -400,5 +400,11 @@ class Dataset:
         # default to string if no other type matches
         return ValueType.STRING
 
-
-        
+    def gather_no_comma_based_roots(self) -> list[str]:
+        """Gather all root blocks that are not based on commas."""
+        no_comma_blocks: list[str] = []
+        for root_block in self.roots.root.values():
+            no_comma = root_block.no_comma
+            if no_comma is not None and no_comma:
+                no_comma_blocks.append(root_block.def_id)
+        return no_comma_blocks

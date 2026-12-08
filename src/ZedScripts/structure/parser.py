@@ -143,6 +143,14 @@ def parse_tokens(tokens: TokenCollection) -> ParseResult:
                             comments=unassigned_comments
                         )
                         parser.add_value(value)
+                    # newline based block
+                    case "\n":
+                        value = ValueNode(
+                            TokenCollection(unparsed_tokens),
+                            token, # comma token
+                            comments=unassigned_comments
+                        )
+                        parser.add_value(value)
                     case _:
                         raise RuntimeError("Unknown punctuator " + token.text)
                 unparsed_tokens = []

@@ -9,6 +9,8 @@ from collections import UserList
 
 from lsprotocol import types
 
+from . import ELEMENTS_DELIMITERS, PUNCTUATORS, TokenType
+
 
 class TextPosition:
     """
@@ -176,25 +178,6 @@ def chars_in_range(text: str, range: TextRange) -> str:
     return result
 
 
-class TokenType(enum.Enum):
-    TEXT = enum.auto()
-    WHITESPACE = enum.auto()
-    NEWLINE = enum.auto()
-    ELEMENT_DELIMITER = enum.auto()
-    PUNCTUATOR = enum.auto()
-    COMMENT = enum.auto()
-
-
-ELEMENTS_DELIMITERS: set[str] = {"{", "}", ","}
-PUNCTUATORS: set[str] = {"=", ":", ";", "."}
-
-
-
-WHITESPACE_NO_NEWLINE = string.whitespace.replace("\n", "")
-"""Whitespace characters without a newline"""
-
-
-
 class Token:
     def __init__(
             self, type: TokenType, pos: TextPosition, end: TextPosition,
@@ -336,8 +319,9 @@ class TokenBuilder:
 
 
 class Lexer:
-    def __init__(self, text: str) -> None:
+    def __init__(self, text: str, is_newline_comma_block: bool = False) -> None:
         self.text: str = text
+        self.is_newline_comma_block: bool = is_newline_comma_block
         self.tokens = TokenCollection()
         self.pos: int = -1
         self.line: int = 0
@@ -413,10 +397,11 @@ class Lexer:
     def tokenize_text(self) -> None:
         token = self.start_token(TokenType.TEXT)
 
+        is_newline_comma_block = self.is_newline_comma_block
         while self.has_next():
             char = self.peek()
             if (self.check_comment() 
-                or char in ELEMENTS_DELIMITERS 
+                or char in ELEMENTS_DELIMITERS and not is_newline_comma_block
                 or char in string.whitespace
                 or char in PUNCTUATORS):
                 break
@@ -443,32 +428,38 @@ class Lexer:
             )
         )
 
-    @staticmethod
-    def tokenize(raw: str) -> TokenCollection:
-        lexer: Lexer = Lexer(raw)
-        while lexer.has_next():
-            char = lexer.peek()
-            if lexer.check_comment():
-                lexer.tokenize_comment()
+    def tokenize(self) -> TokenCollection:
+        self.tokens.clear()
+        is_newline_comma_block = self.is_newline_comma_block
+        while self.has_next():
+            char = self.peek()
+            if self.check_comment():
+                self.tokenize_comment()
                 continue
             elif char in PUNCTUATORS:
-                lexer.tokenize_punctuator()
+                self.tokenize_punctuator()
                 continue
-            elif char in ELEMENTS_DELIMITERS:
-                token = lexer.start_token(TokenType.ELEMENT_DELIMITER)
-                token.add(lexer.next())
-                lexer.tokens.append(
+            if (not is_newline_comma_block and char in ELEMENTS_DELIMITERS 
+                 or is_newline_comma_block and char == "\n"):
+                token = self.start_token(TokenType.ELEMENT_DELIMITER)
+                token.add(self.next())
+                self.tokens.append(
                     token.build(
-                        TextPosition(lexer.line, lexer.offset)
+                        TextPosition(self.line, self.offset)
                     )
                 )
                 continue
             elif char in string.whitespace:
-                lexer.tokenize_whitespace()
+                self.tokenize_whitespace()
                 continue
-            lexer.tokenize_text()
+            self.tokenize_text()
 
-        return TokenCollection(lexer.tokens)
+        return TokenCollection(self.tokens)
+
+    @classmethod
+    def get_lexical_tokens(cls, raw: str, is_newline_comma_block: bool = False) -> TokenCollection:
+        lexer = cls(raw, is_newline_comma_block)
+        return lexer.tokenize()
 
 
 if __name__ == "__main__":
@@ -476,13 +467,13 @@ if __name__ == "__main__":
     workspace = Path(__file__).parent.parent.parent.parent
     file = workspace / "tests" / "scripts" / "food.txt"
     raw = file.read_text()
-    tokens = Lexer.tokenize(raw)
+    tokens = Lexer.get_lexical_tokens(raw)
     for token in tokens:
         print(str(token.type).ljust(25) + f'"{repr(str(token))}"' + f' ({token.pos}-{token.end})')
 
     print()
 
-    tokens = Lexer.tokenize("Parameter = Base.Item")
+    tokens = Lexer.get_lexical_tokens("Parameter = Base.Item")
     splitted_tokens = tokens.split()
     for i, split in enumerate(splitted_tokens):
         print(f"Split {i}:")
