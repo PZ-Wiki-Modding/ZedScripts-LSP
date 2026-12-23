@@ -5,6 +5,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING, TypedDict
 from pprint import pformat
 
+from lsprotocol import types
+
 from pz_scripts_data.schema import (
     ScriptsBlocksFile,
     ParameterDefinition, ScriptsBlock, VariantDefinition,
