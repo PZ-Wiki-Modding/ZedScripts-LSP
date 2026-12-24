@@ -28,14 +28,19 @@ class Block(Generic[NodeT]):
         self.document: 'Document' = document
         self.node: NodeT = node
         self.type: str = type
+        """
+        Type of the block. All blocks must have an explicit type.
+        """
         self.id: str | None = None
         """
-        Type of the block.
-        All blocks must have an explicit type, except the root block of a file, which is given an empty string.
-        If the block was created from AST, the type may be empty for non-root blocks, but this is ill-formed.
+        ID of the block, that is the value after the type (i.e., for a block 'item Shovel', the ID will be 'Shovel'). If the block has no ID, this will be None.
         """
         self.children: list['ScriptBlock'] = []
+        """Sub-blocks of this specific block."""
         self.values: list['Value'] = []
+        """List of values contained in the block. A value is the part before any comma, but in some cases where the block is no comma based it will be before any newline '\n'.
+        
+        A value can be a key-value (key=value,) or a simple value (value,)."""
 
         self._variant_block_data: ScriptsBlock | None = None
 
