@@ -3,6 +3,10 @@
 
 ## [Unreleased]
 
+## [1.6.1] - 2026/12/05
+- Removed too verbose logging
+- Force pz-scripts-data to version 1.4.0
+
 ## [1.6.0] - 2026/12/04
 - Added a warning whenever a local dataset fails to load
 - Added parameter needs validation
@@ -114,7 +118,8 @@ Initial base by [@demiurgeQuantified], created by [@SimKDT]. Provided by [@PZ-Wi
 
 
 
-[unreleased]: https://github.com/PZ-Wiki-Modding/ZedScripts-LSP/compare/v1.6.0...HEAD
+[unreleased]: https://github.com/PZ-Wiki-Modding/ZedScripts-LSP/compare/v1.6.1...HEAD
+[1.6.1]: https://github.com/PZ-Wiki-Modding/ZedScripts-LSP/releases/tag/v1.6.1
 [1.6.0]: https://github.com/PZ-Wiki-Modding/ZedScripts-LSP/releases/tag/v1.6.0
 [1.5.1]: https://github.com/PZ-Wiki-Modding/ZedScripts-LSP/releases/tag/v1.5.1
 [1.5.0]: https://github.com/PZ-Wiki-Modding/ZedScripts-LSP/releases/tag/v1.5.0
