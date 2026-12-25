@@ -151,6 +151,7 @@ class Block(Generic[NodeT]):
         if parameter_name is not None:
             # find the parameter in the block's key-value pairs
             parameter = self.get_key_values(parameter_name)
+            forbidden = need.forbidden_parameter
             if parameter is None: 
                 # if parameter is forbidden, then it passes
                 # else it fails validation
@@ -158,8 +159,25 @@ class Block(Generic[NodeT]):
                 if forbidden is not None and forbidden:
                     return True, None
                 return False, NeedErrorResult(
-                    diagnostic_type=DiagnosticType.VALUE_NEED_MISSING_PARAMETER
+                    diagnostic_type=DiagnosticType.VALUE_NEED_MISSING_PARAMETER,
+                    args={
+                        "parameter": parameter_name,
+                        "expected_parameter": parameter_name,
+                    }
                 )
+
+            # FIXME
+            # that part is untested because there's no use of forbidden
+            # in the dataset of scripts at the time of writing making this
+            else:
+                if forbidden is not None and forbidden:
+                    return False, NeedErrorResult(
+                        diagnostic_type=DiagnosticType.VALUE_NEED_FORBIDDEN_PARAMETER,
+                        args={
+                            "parameter": parameter_name,
+                            "forbidden_parameter": forbidden,
+                        }
+                    )
 
             values = {v.value() for v in parameter}
             values_lowered = {v.lower() for v in values}
@@ -195,8 +213,8 @@ class Block(Generic[NodeT]):
                 return False, NeedErrorResult(
                     diagnostic_type=DiagnosticType.VALUE_NEED_INVALID_ID,
                     args={
-                        "parameter": "id",
-                        "expected_parameter": "id",
+                        "block": self.type,
+                        "block_id": block_id,
                         "ids": ids,
                     }
                 )
