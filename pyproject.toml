@@ -15,8 +15,9 @@ dependencies = [
     "requests-cache",
     "pydantic",
     "deepmerge",
-    "pz-scripts-data >= 1.4.0",
+    "pz-scripts-data >= 1.4.1",
     "typed-argparse",
+    "deprecated>=3.0.1",
 ]
 classifiers = [
     "Programming Language :: Python :: 3 :: Only",

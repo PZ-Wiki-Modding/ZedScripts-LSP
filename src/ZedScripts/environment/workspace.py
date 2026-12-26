@@ -68,6 +68,7 @@ class Workspace:
         # as documents
         files = list(self.folder.rglob("*.txt", case_sensitive=True))
         total_files = len(files)
+        logging.debug(f"Found {total_files} txt files in workspace folder: {self.folder}")
         last_progress = 0
         step = 10
         step_count = step * total_files / 100
@@ -116,7 +117,7 @@ class Workspace:
 
     @staticmethod
     def load_workspaces(folders: list[Path]) -> tuple[int, bool]:
-        logging.debug("Server workspace folders")
+        logging.debug(f"Setting up workspaces for {len(folders)} folders")
         should_load_libraries = False
         
         notifications.send_notification(
