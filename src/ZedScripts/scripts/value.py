@@ -137,24 +137,29 @@ class Value(Element["ValueNode"]):
         assert param_data is not None, f"Make sure parameter {self.key()} exists in block {block_data.get_name()} using 'can_block_have_parameter' first"
         return param_data
 
-    def get_values(self, dataset: 'Dataset', value: str, param_data: ParameterDefinition) -> list[str]:
-        type_data = param_data.data_type
+    def get_values(self) -> list[str]:
+        value = self.value()
+        dataset = self.parent.document.workspace.dataset
 
-        # handle array case
-        if type_data is not None:
-            if isinstance(type_data, ArrayParameterType):
-                array_data = type_data.array
-                assert array_data
-                separator = array_data.separator
-                return [v.strip() for v in self.value().split(separator)]
-            elif isinstance(type_data, ObjectParameterType):
-                object_data = type_data.object
-                assert object_data
-                pairs_separator = object_data.pairs_separator
-                return [v.strip() for v in self.value().split(pairs_separator)]
+        if self.can_block_have_parameter(dataset):
+            param_data = self.get_parameter_data(dataset)
+            type_data = param_data.data_type
+
+            # handle array case
+            if type_data is not None:
+                if isinstance(type_data, ArrayParameterType):
+                    array_data = type_data.array
+                    assert array_data
+                    separator = array_data.separator
+                    return [v.strip() for v in value.split(separator)]
+                elif isinstance(type_data, ObjectParameterType):
+                    object_data = type_data.object
+                    assert object_data
+                    pairs_separator = object_data.pairs_separator
+                    return [v.strip() for v in value.split(pairs_separator)]
 
         # else if we have a value, then it's a single value
-        elif value != "":
+        if value != "":
             return [value]
 
         return []
@@ -567,7 +572,7 @@ class Value(Element["ValueNode"]):
             )
 
         # we retrieve the list of values
-        values = self.get_values(dataset, value, param_data)
+        values = self.get_values()
 
         # do the type highlight before anything else
         # so we highlight by type even if the value is otherwise invalid
@@ -629,7 +634,7 @@ class Value(Element["ValueNode"]):
             forbidden_values = [v for v in values if v not in str_accepted_values]
 
             # if the list is not empty, then we have forbidden values for this parameter
-            if forbidden_values:
+            if len(forbidden_values) > 0:
                 self.parent.add_diagnostic(
                     type=DiagnosticType.VALUE_FORBIDDEN,
                     location=value_node.to_range(),
