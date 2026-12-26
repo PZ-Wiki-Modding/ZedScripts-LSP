@@ -137,11 +137,21 @@ class Block(Generic[NodeT]):
             )
         else:
             documentation = None
+
+        # create the text insert
+        dataset = self.document.workspace.dataset
+        insert_text = dataset.get_block_completion_text(block_data)
+
+        # add new item
         items.append(types.CompletionItem(
             label=block_data.get_name(),
+            label_details=types.CompletionItemLabelDetails(
+                description=block_data.short_description,
+            ),
             kind=types.CompletionItemKind.Keyword,
-            insert_text=block_data.name,
-            documentation=documentation
+            insert_text=insert_text,
+            documentation=documentation,
+            detail=description,
         ))
 
         return items

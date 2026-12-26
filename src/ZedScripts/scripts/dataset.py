@@ -10,10 +10,15 @@ from lsprotocol import types
 from pz_scripts_data.schema import (
     ScriptsBlocksFile,
     ParameterDefinition, ScriptsBlock, VariantDefinition,
-    FloatType, ParameterMainType
+    FloatType, ParameterMainType,
+
+    ParameterTypeUnion,
+    ScalarParameterType, ArrayParameterType, ObjectParameterType, TranslationParameterType,
+    BlockParameterType, CallbackParameterType, FileParameterType,
 )
 
 from .. import SCRIPTS_BLOCKS_DATA_LINK, ROOTS_DATA_LINK
+from ..utils import indent_text
 from . import (
     ValueType, UnknownScriptBlockError,
     is_valid_type, cant_self_validate
@@ -410,3 +415,69 @@ class Dataset:
             if no_comma is not None and no_comma:
                 no_comma_blocks.append(root_block.def_id)
         return no_comma_blocks
+
+    def get_parameter_completion_text(self, param_data: ParameterDefinition) -> str:
+        name = param_data.name
+        type_data = param_data.data_type
+
+        value = "value"
+        if type_data is not None:
+            if isinstance(type_data, ScalarParameterType):
+                value = "scalar_value"
+            elif isinstance(type_data, ArrayParameterType):
+                array_data = type_data.array
+                assert array_data is not None
+                separator = array_data.separator
+                value = f"value1{separator}value2"
+            elif isinstance(type_data, ObjectParameterType):
+                object_data = type_data.object
+                assert object_data is not None
+                pairs_separator = object_data.pairs_separator
+                kv_sep = object_data.key_value_separator
+                value = f"key1{kv_sep}value1{pairs_separator}key2{kv_sep}value2"
+            elif isinstance(type_data, BlockParameterType):
+                block_data = type_data.block
+                assert block_data is not None
+                fulltype = block_data.full_type
+                if fulltype:
+                    value = "module.id"
+                else:
+                    value = "id"
+
+        return f"{name} = {value},"
+
+    def get_block_completion_text(self, block_data: ScriptsBlock) -> str:
+        insert_text = f"{block_data.name}"
+
+        # ID ?
+        id = block_data.block_id
+        if id is not None:
+            insert_text = f"{insert_text} id"
+        
+        # opening bracket
+        insert_text += " {\n"
+
+        # required parameters
+        required_parameters = block_data.get_required_parameters()
+        for param in required_parameters:
+            param_data = block_data.get_parameter_data(param)
+            if param_data is None:
+                logging.warning(f"Malformed dataset: Parameter '{param}' is not defined for block '{block_data.name}'.")
+                continue
+            insert_text += f"\t{self.get_parameter_completion_text(param_data)}\n"
+
+        # required children ?
+        required_children = block_data.needs_children
+        if required_children is not None and len(required_children) > 0:
+            for child in required_children:
+                if not self.is_script_block(child):
+                    logging.warning(f"Malformed dataset: Child '{child}' is not a script block.")
+                    continue
+                child_data = self.get_script_block_data(child)
+                insert_text += indent_text(self.get_block_completion_text(child_data), 1)
+            insert_text += "\n"
+
+        # closing bracket
+        insert_text += "}"
+
+        return insert_text
