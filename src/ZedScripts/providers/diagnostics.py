@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from lsprotocol import types
 
 from typing import TYPE_CHECKING, ClassVar, Any
@@ -112,9 +113,14 @@ class DiagnosticCollection(list[DiagnosticInfo]):
                     tags = config_tags
 
             # ensure that the correct arguments are always passed
-            for name, arg_type in definition.args.items():
-                assert name in diagnostic.args, f"Missing argument '{name}' for diagnostic '{definition.get_name()}'"
-                assert isinstance(diagnostic.args[name], arg_type), f"Argument '{name}' for diagnostic '{definition.get_name()}' must be of type '{arg_type.__name__}'"
+            try:
+                for name, arg_type in definition.args.items():
+                    assert name in diagnostic.args, f"Missing argument '{name}' for diagnostic '{definition.get_name()}'"
+                    assert isinstance(diagnostic.args[name], arg_type), f"Argument '{name}' for diagnostic '{definition.get_name()}' must be of type '{arg_type.__name__}'"
+            except AssertionError as e:
+                # Handle the assertion error, e.g., log it or raise a custom exception
+                logging.error(f"WEIRD: LSP code has malformed args for diagnostic '{definition.get_name()}': {e}")
+                continue
 
             lsp_diagnostics.append(
                 types.Diagnostic(
