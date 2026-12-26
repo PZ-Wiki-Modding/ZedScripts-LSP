@@ -63,6 +63,7 @@ class DiagnosticType(enum.StrEnum):
     VALUE_NEED_MISSING_PARAMETER =           enum.auto()
     VALUE_NEED_MISSING_VALUES =              enum.auto()
     VALUE_NEED_INVALID_ID =                  enum.auto()
+    VALUE_NEED_FORBIDDEN_PARAMETER =         enum.auto()
 
     # debug
     DEBUG_MISSING_PARAMETER_DESCRIPTION =    enum.auto()
@@ -206,6 +207,9 @@ DiagnosticDefinition(DiagnosticType.VALUE_NEED_MISSING_VALUES,
 DiagnosticDefinition(DiagnosticType.VALUE_NEED_INVALID_ID,
                      DiagnosticSeverity.Error,
                      args={"parameter": str, "expected_parameter": str, "ids": list})
+DiagnosticDefinition(DiagnosticType.VALUE_NEED_FORBIDDEN_PARAMETER,
+                     DiagnosticSeverity.Error,
+                     args={"parameter": str, "forbidden_parameter": str})
 
 
 DiagnosticDefinition(DiagnosticType.DEBUG_MISSING_PARAMETER_DESCRIPTION,

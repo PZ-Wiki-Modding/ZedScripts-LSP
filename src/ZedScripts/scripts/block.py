@@ -28,14 +28,19 @@ class Block(Generic[NodeT]):
         self.document: 'Document' = document
         self.node: NodeT = node
         self.type: str = type
+        """
+        Type of the block. All blocks must have an explicit type.
+        """
         self.id: str | None = None
         """
-        Type of the block.
-        All blocks must have an explicit type, except the root block of a file, which is given an empty string.
-        If the block was created from AST, the type may be empty for non-root blocks, but this is ill-formed.
+        ID of the block, that is the value after the type (i.e., for a block 'item Shovel', the ID will be 'Shovel'). If the block has no ID, this will be None.
         """
         self.children: list['ScriptBlock'] = []
+        """Sub-blocks of this specific block."""
         self.values: list['Value'] = []
+        """List of values contained in the block. A value is the part before any comma, but in some cases where the block is no comma based it will be before any newline '\n'.
+        
+        A value can be a key-value (key=value,) or a simple value (value,)."""
 
         self._variant_block_data: ScriptsBlock | None = None
 
@@ -199,6 +204,7 @@ class Block(Generic[NodeT]):
         if parameter_name is not None:
             # find the parameter in the block's key-value pairs
             parameter = self.get_key_values(parameter_name)
+            forbidden = need.forbidden_parameter
             if parameter is None: 
                 # if parameter is forbidden, then it passes
                 # else it fails validation
@@ -206,8 +212,25 @@ class Block(Generic[NodeT]):
                 if forbidden is not None and forbidden:
                     return True, None
                 return False, NeedErrorResult(
-                    diagnostic_type=DiagnosticType.VALUE_NEED_MISSING_PARAMETER
+                    diagnostic_type=DiagnosticType.VALUE_NEED_MISSING_PARAMETER,
+                    args={
+                        "parameter": parameter_name,
+                        "expected_parameter": parameter_name,
+                    }
                 )
+
+            # FIXME
+            # that part is untested because there's no use of forbidden
+            # in the dataset of scripts at the time of writing making this
+            else:
+                if forbidden is not None and forbidden:
+                    return False, NeedErrorResult(
+                        diagnostic_type=DiagnosticType.VALUE_NEED_FORBIDDEN_PARAMETER,
+                        args={
+                            "parameter": parameter_name,
+                            "forbidden_parameter": forbidden,
+                        }
+                    )
 
             values = {v.value() for v in parameter}
             values_lowered = {v.lower() for v in values}
@@ -243,8 +266,8 @@ class Block(Generic[NodeT]):
                 return False, NeedErrorResult(
                     diagnostic_type=DiagnosticType.VALUE_NEED_INVALID_ID,
                     args={
-                        "parameter": "id",
-                        "expected_parameter": "id",
+                        "block": self.type,
+                        "block_id": block_id,
                         "ids": ids,
                     }
                 )
