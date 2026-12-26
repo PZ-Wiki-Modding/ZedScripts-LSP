@@ -107,7 +107,7 @@ class Value(Element["ValueNode"]):
 
     def can_block_have_parameter(self, dataset: 'Dataset') -> bool:
         block_data = self.parent.get_block_data(dataset)
-        return dataset.can_block_have_parameter(block_data, self.key())
+        return block_data.can_block_have_parameter(self.key())
 
     def get_variants_with_parameter(self, dataset: 'Dataset') -> list[ScriptsBlock]:
         key = self.key()
@@ -127,13 +127,15 @@ class Value(Element["ValueNode"]):
                 variant_data = dataset.get_script_block_data(variant)
             except UnknownScriptBlockError:
                 continue
-            if dataset.can_block_have_parameter(variant_data, key):
+            if variant_data.can_block_have_parameter(key):
                 found_variants.append(variant_data)
         return found_variants
 
     def get_parameter_data(self, dataset: 'Dataset') -> ParameterDefinition:
         block_data = self.parent.get_block_data(dataset)
-        return dataset.get_parameter_data(block_data, self.key())
+        param_data = block_data.get_parameter_data(self.key())
+        assert param_data is not None, f"Make sure parameter {self.key()} exists in block {block_data.get_name()} using 'can_block_have_parameter' first"
+        return param_data
 
     def get_values(self, dataset: 'Dataset', value: str, param_data: ParameterDefinition) -> list[str]:
         type_data = param_data.data_type

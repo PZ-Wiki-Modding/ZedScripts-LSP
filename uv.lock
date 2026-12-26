@@ -600,7 +600,7 @@ wheels = [
 
 [[package]]
 name = "pz-scripts-data"
-version = "1.4.0"
+version = "1.4.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "deprecated" },
@@ -609,9 +609,9 @@ dependencies = [
     { name = "pyyaml" },
     { name = "typed-argparse" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/25/5b/554cab6d415fc1fd15a2f547c16553cbd1a1dec27f793a1764c3c5d7a2f6/pz_scripts_data-1.4.0.tar.gz", hash = "sha256:fa7a57688eda97565697dbe53f3b0117d3ec6d6c49eec84c6c08d6bb5b67bf28", size = 23219, upload-time = "2026-12-04T00:42:22.53Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/6e/15/5b20913f0c1fd6248f1c36ade14ab3a4e45ad5af1eb67617d8af1e2f6465/pz_scripts_data-1.4.1.tar.gz", hash = "sha256:0c6444c35f6c6454fa91e0424f377b519e7744a96c3ff50a52d10dddd88c8461", size = 23270, upload-time = "2026-12-26T23:07:30.724Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/74/09/aa112c4f357cf36153ed365e2df832550e729200324ce3168dfb930f1be8/pz_scripts_data-1.4.0-py3-none-any.whl", hash = "sha256:ab65c86fe5ab2f3b9f9a3181b2c903d16687dcf28944a3ccb1c948ca83b68d53", size = 25633, upload-time = "2026-12-04T00:42:21.577Z" },
+    { url = "https://files.pythonhosted.org/packages/37/ff/ea920b7449fc408259304e1ddaa3dad6dc52188c90744fae8ff234755d09/pz_scripts_data-1.4.1-py3-none-any.whl", hash = "sha256:39a1f658cb5e68756b722f187c5baa6b7d912073102692890bf9950d30059471", size = 25827, upload-time = "2026-12-26T23:07:29.585Z" },
 ]
 
 [[package]]
@@ -912,6 +912,7 @@ version = "1.7.0"
 source = { editable = "." }
 dependencies = [
     { name = "deepmerge" },
+    { name = "deprecated" },
     { name = "lsprotocol" },
     { name = "pydantic" },
     { name = "pygls" },
@@ -938,13 +939,14 @@ test = [
 requires-dist = [
     { name = "debugpy", marker = "extra == 'debug'" },
     { name = "deepmerge" },
+    { name = "deprecated", specifier = ">=3.0.1" },
     { name = "lsprotocol" },
     { name = "pydantic" },
     { name = "pygls" },
     { name = "pygments", marker = "extra == 'pygments'" },
     { name = "pyinstaller", marker = "extra == 'build'" },
     { name = "pytest", marker = "extra == 'test'" },
-    { name = "pz-scripts-data", specifier = ">=1.4.0" },
+    { name = "pz-scripts-data", specifier = ">=1.4.1" },
     { name = "requests-cache" },
     { name = "typed-argparse" },
 ]

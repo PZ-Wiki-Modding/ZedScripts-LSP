@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from typing import TYPE_CHECKING, TypedDict
 from pprint import pformat
+from deprecated import deprecated
 
 from pz_scripts_data.schema import (
     ScriptsBlocksFile,
@@ -330,9 +331,9 @@ class Dataset:
 
         return variant_tree            
 
+    @deprecated(reason="Use the 'can_block_have_parameter' method on the ScriptsBlock instance instead.")
     def can_block_have_parameter(self, block_data: ScriptsBlock, parameter: str) -> bool:
-        parameters = block_data.parameters
-        return parameter.lower() in parameters.keys()
+        return block_data.can_block_have_parameter(parameter)
 
     def get_parameter_data(self, block_data: ScriptsBlock, parameter: str) -> ParameterDefinition:
         parameters = block_data.parameters
