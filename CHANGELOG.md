@@ -3,6 +3,12 @@
 
 ## [Unreleased]
 
+## [1.7.0] - 2026/12/25
+- Add no comma based root files handling
+- Fix closing brackets not being properly used in tokens
+- Fix args passed for some diagnostics being wrong and crashing LSP, they now should no longer crash the LSP
+- Docstrings cleanup
+
 ## [1.6.1] - 2026/12/05
 - Removed too verbose logging
 - Force pz-scripts-data to version 1.4.0
@@ -118,7 +124,8 @@ Initial base by [@demiurgeQuantified], created by [@SimKDT]. Provided by [@PZ-Wi
 
 
 
-[unreleased]: https://github.com/PZ-Wiki-Modding/ZedScripts-LSP/compare/v1.6.1...HEAD
+[unreleased]: https://github.com/PZ-Wiki-Modding/ZedScripts-LSP/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/PZ-Wiki-Modding/ZedScripts-LSP/releases/tag/v1.7.0
 [1.6.1]: https://github.com/PZ-Wiki-Modding/ZedScripts-LSP/releases/tag/v1.6.1
 [1.6.0]: https://github.com/PZ-Wiki-Modding/ZedScripts-LSP/releases/tag/v1.6.0
 [1.5.1]: https://github.com/PZ-Wiki-Modding/ZedScripts-LSP/releases/tag/v1.5.1
