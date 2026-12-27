@@ -186,7 +186,7 @@ class Block(Generic[NodeT]):
 
     def get_completion(self, text_position: TextPosition, context: types.CompletionContext) -> types.CompletionList | None:
         dataset = self.document.workspace.dataset
-        if not dataset.is_script_block(self.type):
+        if not dataset.is_script_block(self.type) and not dataset.is_root(self.type):
             return None
 
         items: list[types.CompletionItem] = []
