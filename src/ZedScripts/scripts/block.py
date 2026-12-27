@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING, Iterable, Iterator, TypeVar, Generic
 
 from lsprotocol import types
 
-from pz_scripts_data.schema import Need, ScriptsBlock
+from pz_scripts_data.schema import Need, ScriptsBlock, ParameterDefinition
 
 import ZedScripts
 from . import NeedErrorResult, UnknownScriptBlockError
@@ -127,6 +127,34 @@ class Block(Generic[NodeT]):
             return element.get_hover_information(dataset, text_position)
         return None
 
+    def get_parameter_item_completion(self, param_data: ParameterDefinition) -> types.CompletionItem:
+        description = param_data.description
+        if description is not None:
+            documentation = types.MarkupContent(
+                kind=types.MarkupKind.Markdown,
+                value=description
+            )
+        else:
+            documentation = None
+
+        # create the text insert
+        dataset = self.document.workspace.dataset
+        insert_text = dataset.get_parameter_completion_text(param_data)
+
+        # add new item
+        item = types.CompletionItem(
+            label=param_data.name,
+            # label_details=types.CompletionItemLabelDetails(
+            #     description=param_data.short_description,
+            # ),
+            kind=types.CompletionItemKind.Keyword,
+            insert_text=insert_text,
+            documentation=documentation,
+            detail=description,
+        )
+
+        return item
+
     def get_block_item_completion(self, block_data: ScriptsBlock) -> list[types.CompletionItem]:
         items = []
         description = block_data.description
@@ -164,6 +192,15 @@ class Block(Generic[NodeT]):
         items: list[types.CompletionItem] = []
 
         block_data = self.get_block_data(dataset)
+
+        # add parameters completions
+        parameters = block_data.get_parameters()
+        for param_data in parameters:
+            items.append(
+                self.get_parameter_item_completion(param_data)
+            )
+
+        # add possible children completions
         children = block_data.children
         logging.debug(f"Children for block type '{self.type}': {children}")
         for child in children:
