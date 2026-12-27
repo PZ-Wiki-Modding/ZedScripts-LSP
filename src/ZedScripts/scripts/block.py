@@ -195,7 +195,16 @@ class Block(Generic[NodeT]):
 
         # add parameters completions
         parameters = block_data.get_parameters()
+        keys = self.get_keys()
         for param_data in parameters:
+            # if parameter is already present and duplicates are not allowed
+            # don't add to completion
+            allowed_duplicate = param_data.allowed_duplicate
+            if allowed_duplicate is not None and not allowed_duplicate:
+                if param_data.name.lower() in keys:
+                    continue
+
+            # add parameter to completion
             items.append(
                 self.get_parameter_item_completion(block_data, param_data)
             )
