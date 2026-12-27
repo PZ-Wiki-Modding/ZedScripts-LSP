@@ -1,5 +1,3 @@
-import logging
-from pprint import pformat
 from pathlib import Path
 from typing import Iterable, TypeVar
 from pydantic import BaseModel
@@ -89,3 +87,8 @@ def merge_pydantic_models(base: T, *models: T) -> T:
         # logging.debug(pformat(nxt_dict))
         base_dict = always_merger.merge(base_dict, nxt_dict)
     return base.model_validate(base_dict)
+
+def indent_text(txt: str, level: int) -> str:
+    splitted = txt.split("\n")
+    indented = ["\t" * level + line for line in splitted]
+    return "\n".join(indented)

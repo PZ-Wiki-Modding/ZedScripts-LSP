@@ -378,3 +378,15 @@ class Document:
         if element is not None:
             return element.get_definition(text_position)
         return None
+
+    def on_completion(self, position: types.Position, context: types.CompletionContext) -> types.CompletionList | None:
+        if self.body is None:
+            return None
+        text_position = position_to_texposition(position)
+        logging.debug(f"Getting completion at text position '{text_position}'")
+
+        root = self.body
+        block = root.get_block_at(text_position)
+        if block is None:
+            block = root
+        return block.get_completion(text_position, context)

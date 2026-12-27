@@ -1,6 +1,7 @@
 import os
 import logging
 import time
+import string
 from pathlib import Path
 
 from lsprotocol import types
@@ -136,6 +137,15 @@ class ZedServer(LanguageServer):
         if document is None: 
             return None
         return document.on_definition(position)
+
+    # def on_inline_completion(self, path: Path, position: types.Position, context: types.InlineCompletionContext) -> types.InlineCompletionList | None:
+
+    def on_completion(self, path: Path, position: types.Position, context: types.CompletionContext) -> types.CompletionList | None:
+        document = Document.find(path)
+        if document is None:
+            return None
+        return document.on_completion(position, context)
+
 
 zedserver = ZedServer()
 
@@ -314,3 +324,24 @@ def definition(server: ZedServer, params: types.DefinitionParams) -> types.Defin
 def did_change_watched_files(server: ZedServer, params: types.DidChangeWatchedFilesParams) -> None:
     logging.debug("Watched files changed.")
     return server.on_did_change_watched_files(params)
+
+# @zedserver.feature(types.TEXT_DOCUMENT_INLINE_COMPLETION)
+# def inline_completion(server: ZedServer, params: types.InlineCompletionParams) -> types.InlineCompletionList | None:
+#     logging.debug(f"Inline completion requested: {params.text_document.uri}")
+#     path = uri_to_path(params.text_document.uri)
+#     return server.on_inline_completion(path, params.position, params.context)
+
+@zedserver.feature(types.TEXT_DOCUMENT_COMPLETION,
+    options=types.CompletionRegistrationOptions(
+        document_selector=[types.TextDocumentFilterLanguage("ZedScripts")],
+        completion_item=types.ServerCompletionItemOptions(
+            label_details_support=True
+        ),
+        trigger_characters=[' ', '\t', string.ascii_letters, string.digits]
+    ))
+def completion(server: ZedServer, params: types.CompletionParams) -> types.CompletionList | None:
+    logging.debug(f"Completion requested: {params.text_document.uri}")
+    if params.context is None:
+        return None
+    path = uri_to_path(params.text_document.uri)
+    return server.on_completion(path, params.position, params.context)

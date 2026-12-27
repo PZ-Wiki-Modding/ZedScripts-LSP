@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING, Iterable, Iterator, TypeVar, Generic
 
 from lsprotocol import types
 
-from pz_scripts_data.schema import Need, ScriptsBlock
+from pz_scripts_data.schema import Need, ScriptsBlock, ParameterDefinition
 
 import ZedScripts
 from . import NeedErrorResult, UnknownScriptBlockError
@@ -98,6 +98,14 @@ class Block(Generic[NodeT]):
     def get_scriptsdocs_url(self, tree: list[str]) -> str:
         return SCRIPTSDOCS_LINK + "/".join(tree).replace(" ", "-").lower()
 
+    def get_block_at(self, text_position: TextPosition) -> 'Block | None':
+        for child in self.children:
+            element = child.get_block_at(text_position)
+            logging.debug(f"Checking child block '{child.type}' of '{self.type}' ({element})")
+            if element is not None:
+                return element
+        return None
+
     def get_element_at(self, text_position: TextPosition) -> 'ScriptBlock | Value | None':
         # first check the values
         for value in self.values:
@@ -113,12 +121,113 @@ class Block(Generic[NodeT]):
 
         return None
 
-
     def get_hover_information(self, dataset: 'Dataset', text_position: TextPosition) -> types.Hover | None:
         element = self.get_element_at(text_position)
         if element is not None and element is not self:
             return element.get_hover_information(dataset, text_position)
         return None
+
+    def get_parameter_item_completion(self, block_data: ScriptsBlock, param_data: ParameterDefinition) -> types.CompletionItem:
+        description = param_data.description
+        if description is not None:
+            documentation = types.MarkupContent(
+                kind=types.MarkupKind.Markdown,
+                value=description
+            )
+        else:
+            documentation = None
+
+        # create the text insert
+        dataset = self.document.workspace.dataset
+        insert_text = dataset.get_parameter_completion_text(block_data, param_data)
+
+        # add new item
+        item = types.CompletionItem(
+            label=param_data.name,
+            # label_details=types.CompletionItemLabelDetails(
+            #     description=param_data.short_description,
+            # ),
+            kind=types.CompletionItemKind.Keyword,
+            insert_text=insert_text,
+            documentation=documentation,
+            detail=description,
+        )
+
+        return item
+
+    def get_block_item_completion(self, block_data: ScriptsBlock) -> list[types.CompletionItem]:
+        items = []
+        description = block_data.description
+        if description is not None:
+            documentation = types.MarkupContent(
+                kind=types.MarkupKind.Markdown,
+                value=description
+            )
+        else:
+            documentation = None
+
+        # create the text insert
+        dataset = self.document.workspace.dataset
+        insert_text = dataset.get_block_completion_text(block_data)
+
+        # add new item
+        items.append(types.CompletionItem(
+            label=block_data.get_name(),
+            label_details=types.CompletionItemLabelDetails(
+                description=block_data.short_description,
+            ),
+            kind=types.CompletionItemKind.Keyword,
+            insert_text=insert_text,
+            documentation=documentation,
+            detail=description,
+        ))
+
+        return items
+
+    def get_completion(self, text_position: TextPosition, context: types.CompletionContext) -> types.CompletionList | None:
+        dataset = self.document.workspace.dataset
+        if not dataset.is_script_block(self.type) and not dataset.is_root(self.type):
+            return None
+
+        items: list[types.CompletionItem] = []
+
+        block_data = self.get_block_data(dataset)
+
+        # add parameters completions
+        parameters = block_data.get_parameters()
+        keys = self.get_keys()
+        for param_data in parameters:
+            # if parameter is already present and duplicates are not allowed
+            # don't add to completion
+            allowed_duplicate = param_data.allowed_duplicate
+            if allowed_duplicate is not None and not allowed_duplicate:
+                if param_data.name.lower() in keys:
+                    continue
+
+            # add parameter to completion
+            items.append(
+                self.get_parameter_item_completion(block_data, param_data)
+            )
+
+        # add possible children completions
+        children = block_data.children
+        logging.debug(f"Children for block type '{self.type}': {children}")
+        for child in children:
+            if not dataset.is_script_block(child):
+                logging.warning(f"Malformed dataset: Child '{child}' is not a script block.")
+                continue
+            child_data = dataset.get_script_block_data(child)
+            items.extend(self.get_block_item_completion(child_data))
+
+        if len(items) == 0:
+            logging.debug(f"No completion items found for block type '{self.type}'.")
+            return None
+        logging.debug(f"Returning completion list for block type '{self.type}'.")
+        return types.CompletionList(
+            is_incomplete=False, 
+            items=items
+        )
+        
 
     def validate(self, dataset: 'Dataset') -> bool: ...
     def check_is_variant(self, dataset: 'Dataset') -> bool: ...
@@ -321,6 +430,19 @@ class ScriptBlock(Block["BlockNode"]):
             return f"{self.type}"
         return f"{self.type}:{self.id}"
 
+    def get_block_at(self, text_position: TextPosition) -> 'Block | None':
+        result = super().get_block_at(text_position)
+        if result is not None:
+            return result
+
+        # check if it's within itself
+        node = self.node
+        logging.debug(f"Checking if node ({node.tokens}) contains position '{text_position}'")
+        if node.contains_position(text_position):
+            return self
+
+        return None
+
     def get_element_at(self, text_position: TextPosition) -> 'ScriptBlock | Value | None':
         result = super().get_element_at(text_position)
         if result is not None:
@@ -360,7 +482,8 @@ class ScriptBlock(Block["BlockNode"]):
             desc = self.get_description(dataset)
 
             # show link to ScriptsDocs
-            if dataset.is_script_block(self.type):
+            is_block = dataset.is_script_block(self.type)
+            if is_block:
                 variant_tree = dataset.get_block_variant_tree(self.type).to_source()
                 url = self.get_scriptsdocs_url(variant_tree)
                 tree += f"\n[Documentation]({url})"
@@ -371,7 +494,7 @@ class ScriptBlock(Block["BlockNode"]):
             else:
                 txt = f"{tree}\n\n---\n\n{desc}"
 
-            if ZedScripts.IS_DEBUG:
+            if ZedScripts.IS_DEBUG and is_block:
                 script_data = self.get_block_data(dataset)
                 txt += "\n\n(debug)\n\n"
                 variant = script_data.variant
@@ -511,10 +634,10 @@ class ScriptBlock(Block["BlockNode"]):
             # retrieve the variant definition
             variant = variant_data.variant
             if variant is None:
-                logging.warning(f"Variant '{variant}' for block type '{block_type}' has no variant definition. (Malformed dataset)")
+                logging.warning(f"Malformed dataset: missing variant definition for '{variant_data.name}' for block type '{block_type}'.")
                 continue
 
-            logging.debug(f"Checking variant '{variant}' for block type '{block_type}'")
+            # logging.debug(f"Checking variant '{variant}' for block type '{block_type}'")
 
             needs = variant.needs
             if needs is None or len(needs) == 0:
@@ -522,7 +645,7 @@ class ScriptBlock(Block["BlockNode"]):
 
             # verify we pass every needs
             if not self.validate_needs(needs):
-                logging.debug(f"Block type '{block_type}' does not satisfy needs for variant '{variant}'")
+                # logging.debug(f"Block type '{block_type}' does not satisfy needs for variant '{variant}'")
                 continue
 
             # we pass, so this is the variant we are looking for
