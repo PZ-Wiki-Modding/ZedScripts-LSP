@@ -6,15 +6,12 @@ from typing import TYPE_CHECKING, TypedDict
 from pprint import pformat
 from deprecated import deprecated
 
-from lsprotocol import types
-
 from pz_scripts_data.schema import (
     ScriptsBlocksFile,
     ParameterDefinition, ScriptsBlock, VariantDefinition,
     FloatType, ParameterMainType,
 
-    ParameterTypeUnion,
-    ScalarParameterType, ArrayParameterType, ObjectParameterType, TranslationParameterType,
+    ArrayParameterType, ObjectParameterType, TranslationParameterType,
     BlockParameterType, CallbackParameterType, FileParameterType,
 )
 
@@ -419,13 +416,27 @@ class Dataset:
 
     def get_parameter_completion_text(self, param_data: ParameterDefinition) -> str:
         name = param_data.name
-        type_data = param_data.data_type
 
         value = "value"
-        if type_data is not None:
-            if isinstance(type_data, ScalarParameterType):
-                value = "scalar_value"
-            elif isinstance(type_data, ArrayParameterType):
+        type_data = param_data.data_type
+        default = param_data.default_value
+        if default is not None:
+            value = default
+
+        # have a value based on the type
+        elif type_data is not None:
+            main = type_data.main
+            match main:
+                case "string":
+                    value = "string"
+                case "boolean":
+                    value = "boolean"
+                case "integer":
+                    value = "integer"
+                case "float":
+                    value = "float"
+
+            if isinstance(type_data, ArrayParameterType):
                 array_data = type_data.array
                 assert array_data is not None
                 separator = array_data.separator
