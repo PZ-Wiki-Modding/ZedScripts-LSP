@@ -3,6 +3,12 @@
 
 ## [Unreleased]
 
+## [1.8.0] - 2026/12/27
+- Added completion suggestions
+  - Trigger it by typing whitespaces, characters or digits
+  - Trigger it via CTRL+Space (VSCode)
+- Fixed some diagnostics not being properly verified due to multi value handling not being correct in its logics
+
 ## [1.7.0] - 2026/12/25
 - Add no comma based root files handling
 - Fix closing brackets not being properly used in tokens
@@ -124,7 +130,8 @@ Initial base by [@demiurgeQuantified], created by [@SimKDT]. Provided by [@PZ-Wi
 
 
 
-[unreleased]: https://github.com/PZ-Wiki-Modding/ZedScripts-LSP/compare/v1.7.0...HEAD
+[unreleased]: https://github.com/PZ-Wiki-Modding/ZedScripts-LSP/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/PZ-Wiki-Modding/ZedScripts-LSP/releases/tag/v1.8.0
 [1.7.0]: https://github.com/PZ-Wiki-Modding/ZedScripts-LSP/releases/tag/v1.7.0
 [1.6.1]: https://github.com/PZ-Wiki-Modding/ZedScripts-LSP/releases/tag/v1.6.1
 [1.6.0]: https://github.com/PZ-Wiki-Modding/ZedScripts-LSP/releases/tag/v1.6.0
