@@ -127,7 +127,7 @@ class Block(Generic[NodeT]):
             return element.get_hover_information(dataset, text_position)
         return None
 
-    def get_parameter_item_completion(self, param_data: ParameterDefinition) -> types.CompletionItem:
+    def get_parameter_item_completion(self, block_data: ScriptsBlock, param_data: ParameterDefinition) -> types.CompletionItem:
         description = param_data.description
         if description is not None:
             documentation = types.MarkupContent(
@@ -139,7 +139,7 @@ class Block(Generic[NodeT]):
 
         # create the text insert
         dataset = self.document.workspace.dataset
-        insert_text = dataset.get_parameter_completion_text(param_data)
+        insert_text = dataset.get_parameter_completion_text(block_data, param_data)
 
         # add new item
         item = types.CompletionItem(
@@ -197,7 +197,7 @@ class Block(Generic[NodeT]):
         parameters = block_data.get_parameters()
         for param_data in parameters:
             items.append(
-                self.get_parameter_item_completion(param_data)
+                self.get_parameter_item_completion(block_data, param_data)
             )
 
         # add possible children completions

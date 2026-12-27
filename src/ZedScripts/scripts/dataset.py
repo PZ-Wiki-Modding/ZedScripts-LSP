@@ -414,7 +414,7 @@ class Dataset:
                 no_comma_blocks.append(root_block.def_id)
         return no_comma_blocks
 
-    def get_parameter_completion_text(self, param_data: ParameterDefinition) -> str:
+    def get_parameter_completion_text(self, block_data: ScriptsBlock, param_data: ParameterDefinition) -> str:
         name = param_data.name
 
         value = "value"
@@ -448,15 +448,22 @@ class Dataset:
                 kv_sep = object_data.key_value_separator
                 value = f"key1{kv_sep}value1{pairs_separator}key2{kv_sep}value2"
             elif isinstance(type_data, BlockParameterType):
-                block_data = type_data.block
-                assert block_data is not None
-                fulltype = block_data.full_type
+                block_ref = type_data.block
+                assert block_ref is not None
+                fulltype = block_ref.full_type
                 if fulltype:
                     value = "module.id"
                 else:
                     value = "id"
 
-        return f"{name} = {value},"
+        # should end with a comma ?
+        no_comma = block_data.no_comma
+        if no_comma is not None and no_comma:
+            end_comma = ""
+        else:
+            end_comma = ","
+        
+        return f"{name} = {value}{end_comma}"
 
     def get_block_completion_text(self, block_data: ScriptsBlock) -> str:
         insert_text = f"{block_data.name}"
@@ -476,7 +483,7 @@ class Dataset:
             if param_data is None:
                 logging.warning(f"Malformed dataset: Parameter '{param}' is not defined for block '{block_data.name}'.")
                 continue
-            insert_text += f"\t{self.get_parameter_completion_text(param_data)}\n"
+            insert_text += f"\t{self.get_parameter_completion_text(block_data, param_data)}\n"
 
         # required children ?
         required_children = block_data.needs_children
