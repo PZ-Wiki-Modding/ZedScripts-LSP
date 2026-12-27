@@ -1,6 +1,7 @@
 import os
 import logging
 import time
+import string
 from pathlib import Path
 
 from lsprotocol import types
@@ -331,13 +332,13 @@ def did_change_watched_files(server: ZedServer, params: types.DidChangeWatchedFi
 #     return server.on_inline_completion(path, params.position, params.context)
 
 @zedserver.feature(types.TEXT_DOCUMENT_COMPLETION,
-                   options=types.CompletionRegistrationOptions(
-                       document_selector=[types.TextDocumentFilterLanguage("ZedScripts")],
-                       completion_item=types.ServerCompletionItemOptions(
-                           label_details_support=True
-                       ),
-                       trigger_characters=[' ']
-                   ))
+    options=types.CompletionRegistrationOptions(
+        document_selector=[types.TextDocumentFilterLanguage("ZedScripts")],
+        completion_item=types.ServerCompletionItemOptions(
+            label_details_support=True
+        ),
+        trigger_characters=[' ', '\t', string.ascii_letters, string.digits]
+    ))
 def completion(server: ZedServer, params: types.CompletionParams) -> types.CompletionList | None:
     logging.debug(f"Completion requested: {params.text_document.uri}")
     if params.context is None:
