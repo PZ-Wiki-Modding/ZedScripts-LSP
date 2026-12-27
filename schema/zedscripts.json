@@ -102,6 +102,7 @@
                         "VALUE_NEED_MISSING_PARAMETER",
                         "VALUE_NEED_MISSING_VALUES",
                         "VALUE_NEED_INVALID_ID",
+                        "VALUE_NEED_FORBIDDEN_PARAMETER",
                         "DEBUG_MISSING_PARAMETER_DESCRIPTION"
                     ],
                     "type": "string"
